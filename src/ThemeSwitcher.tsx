@@ -91,8 +91,33 @@ export default function ThemeSwitcher({ themeKey, onChange, children }: Props) {
     >
       {/* The box looks the same in every theme: Legacy borrows the Light styling. */}
       <InstUISettingsProvider theme={themeKey === 'legacy' ? THEMES.light : THEMES[themeKey]}>
-      <View as="div" background="primary" padding="small" borderWidth="small" borderRadius="medium" shadow="above">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+      <View as="div" background="primary" padding="none" borderWidth="small" borderRadius="medium" shadow="above">
+        {/* The box never grows past the window. Its content scrolls, the header (title and collapse
+            button) stays in view, so the box can always be collapsed. `inherit` keeps the sticky header
+            opaque in every theme. */}
+        <div
+          style={{
+            background: 'inherit',
+            borderRadius: 'inherit',
+            maxHeight: pos ? `calc(100dvh - ${pos.top}px - 8px)` : 'calc(100dvh - 2rem)',
+            overflowY: 'auto',
+            overscrollBehavior: 'contain',
+            padding: '0 0.75rem 0.75rem',
+          }}
+        >
+        <div
+          style={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 1,
+            background: 'inherit',
+            padding: '0.75rem 0 0.5rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 16,
+          }}
+        >
           <div
             tabIndex={0}
             role="group"
@@ -121,7 +146,7 @@ export default function ThemeSwitcher({ themeKey, onChange, children }: Props) {
         </div>
         {!collapsed && (
           <>
-            <div style={{ marginTop: 12 }}>
+            <div style={{ marginTop: 4 }}>
             <RadioInputGroup
               name="theme"
               description={<ScreenReaderContent>Theme</ScreenReaderContent>}
@@ -138,6 +163,7 @@ export default function ThemeSwitcher({ themeKey, onChange, children }: Props) {
             {children}
           </>
         )}
+        </div>
       </View>
       </InstUISettingsProvider>
     </div>
